@@ -99,6 +99,7 @@ export class Book {
     this.page_scaling = configuration.pageScaling;
     this.page_positioning = configuration.pagePositioning;
     this.flyleafs = configuration.flyleafs;
+    this.extraLeadingBlankPages = configuration.extraLeadingBlankPages;
     this.cropmarks = configuration.cropMarks;
     this.sewingMarks = {
       sewingMarkLocation: configuration.sewingMarkLocation,
@@ -181,6 +182,15 @@ export class Book {
     this.selectedPages = parsePageRange(this.pageRange, this.sourcePageCount);
     this.orderedpages = [...this.selectedPages];
     this.pagecount = this.selectedPages.length;
+
+    // Flyleafs are always added in pairs (start+end together), so they
+    // can't correct a book being off by an odd number of pages -- e.g.
+    // after manually splitting/removing a page upstream of bookbinder-js.
+    // This adds blank pages at the start only, independent of (and applied
+    // before) the flyleaf pairs below, to shift page pairing.
+    for (let i = 0; i < this.extraLeadingBlankPages; i++) {
+      this.orderedpages.unshift('b');
+    }
 
     for (let i = 0; i < this.flyleafs; i++) {
       this.orderedpages.unshift('b');

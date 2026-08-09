@@ -14,6 +14,7 @@ describe('Book model', () => {
     duplexrotate: false,
     papersize: [595, 842],
     flyleafs: 1,
+    extraLeadingBlankPages: 0,
     spineoffset: false,
     format: 'standardsig',
     sigsize: 4,
@@ -91,6 +92,46 @@ describe('Book model', () => {
     expect(book.sourcePageCount).toBe(8);
     expect(book.selectedPages).toEqual([1, 2, 3]);
     expect(book.pagecount).toBe(3);
+    expect(book.orderedpages).toEqual(['b', 'b', 1, 2, 3, 'b', 'b', 'b']);
+  });
+
+  it('shifts page pairing by an arbitrary number of pages via extraLeadingBlankPages', async () => {
+    const configuration = schema.parse({
+      pageRange: '2-4',
+      flyleafs: 1,
+      extraLeadingBlankPages: 3,
+    });
+    const book = new Book(configuration);
+    const pdf = await PDFDocument.create();
+
+    for (let i = 0; i < 8; i++) {
+      pdf.addPage([100, 100]);
+    }
+
+    book.currentdoc = pdf;
+    book.createpagelist();
+
+    // Same as the flyleaf-only case above, but with 3 extra 'b's at the
+    // very front. The total (10) is no longer a multiple of per_sheet (4),
+    // so one more 'b' gets padded on at the end than in the flyleaf-only case.
+    expect(book.orderedpages).toEqual(['b', 'b', 'b', 'b', 'b', 1, 2, 3, 'b', 'b', 'b', 'b']);
+  });
+
+  it('does not add a leading blank when extraLeadingBlankPages is unset', async () => {
+    const configuration = schema.parse({
+      pageRange: '2-4',
+      flyleafs: 1,
+    });
+    const book = new Book(configuration);
+    const pdf = await PDFDocument.create();
+
+    for (let i = 0; i < 8; i++) {
+      pdf.addPage([100, 100]);
+    }
+
+    book.currentdoc = pdf;
+    book.createpagelist();
+
     expect(book.orderedpages).toEqual(['b', 'b', 1, 2, 3, 'b', 'b', 'b']);
   });
   // TODO test update

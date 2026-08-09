@@ -46,6 +46,7 @@ const fromFormToConfiguration = (form) =>
     fileDownload: form.get('file_download'),
     printFile: form.get('print_file'),
     flyleafs: form.get('flyleafs'),
+    extraLeadingBlankPages: form.get('extra_leading_blank_pages'),
     paperSizeCustomWidth: form.get('paper_size_custom_width'),
     paperSizeCustomHeight: form.get('paper_size_custom_height'),
 
