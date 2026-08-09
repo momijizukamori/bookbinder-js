@@ -223,6 +223,7 @@ export class Book {
     const is90ccw = this.source_rotation == '90ccw';
     const isInBinding = this.source_rotation == 'in_binding';
     const isOutBinding = this.source_rotation == 'out_binding';
+    this.cropbox = null;
     for (var i = 0; i < pages.length; ++i) {
       const page = pages[i];
       const newPage = this.managedDoc.addPage();
@@ -254,7 +255,10 @@ export class Book {
         }
       }
       page.embed();
-      this.cropbox = newPage.getCropBox();
+      const newSize = newPage.getSize();
+      if (!this.cropbox && newSize.width > 0 && newSize.height > 0) {
+        this.cropbox = newPage.getCropBox();
+      }
     }
 
     switch (this.format) {
