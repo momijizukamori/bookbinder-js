@@ -53,6 +53,29 @@ import { interleavePages, embedPagesInNewPdf } from './utils/pdf.js';
  * @property {number} tapeWidthPt - distance between two seing points
  */
 
+/**
+ * When right-to-left mode mirrors a Folio sheet's page order, the page
+ * carrying the signature-start/middle/end flag can land on the
+ * `isLeftPage: true` slot, which the mark-drawing guards (see
+ * drawSewingMarks) treat as a duplicate to skip -- both Folio slots share
+ * the same fold geometry, so marks only need to be drawn once, at the
+ * `isLeftPage: false` slot, by convention. Returns the slot index marks
+ * should be drawn at for this block.
+ *
+ * @param {Position[]} positions
+ * @param {number} flagSlot - index of the position carrying the sig flag
+ * @param {boolean} rightToLeftMode
+ * @param {number} perSheet
+ * @returns {number}
+ */
+export function resolveMarkSlot(positions, flagSlot, rightToLeftMode, perSheet) {
+  if (!rightToLeftMode || perSheet !== 4) {
+    return flagSlot;
+  }
+  const canonicalSlot = positions.findIndex((p) => !p.isLeftPage);
+  return canonicalSlot === -1 ? flagSlot : canonicalSlot;
+}
+
 export class Book {
   /** @param { import("./models/configuration.js").Configuration } configuration */
   constructor(configuration) {
@@ -109,6 +132,7 @@ export class Book {
     };
     this.pdfEdgeMarks = configuration.pdfEdgeMarks;
     this.sigOrderMarks = configuration.sigOrderMarks;
+    this.rightToLeftMode = configuration.rightToLeftMode;
     this.cutmarks = configuration.cutMarks;
     this.format = configuration.sigFormat;
     if (configuration.sigFormat === 'standardsig') {
@@ -276,7 +300,8 @@ export class Book {
           this.orderedpages,
           this.sigsize,
           this.per_sheet,
-          this.duplexrotate
+          this.duplexrotate,
+          this.rightToLeftMode
         );
 
         if (this.customsig) {
@@ -624,22 +649,24 @@ export class Book {
         console.error('Unexpected type for page: ', page);
       }
 
+      const markSlot = resolveMarkSlot(positions, i, this.rightToLeftMode, this.per_sheet);
+
       if (sigDetails[i].isSigStart) {
         if (pdfEdgeMarks) {
-          drawLines.push(drawSpineMark(true, positions[i], 5));
+          drawLines.push(drawSpineMark(true, positions[markSlot], 5));
         }
         if (sigOrderMarks) {
-          drawRects.push(drawSigOrderMark(sigDetails[i], positions[i], maxSigCount, 5, 20));
+          drawRects.push(drawSigOrderMark(sigDetails[i], positions[markSlot], maxSigCount, 5, 20));
         }
       } else if (sigDetails[i].isSigEnd) {
         if (pdfEdgeMarks) {
-          drawLines.push(drawSpineMark(false, positions[i], 5));
+          drawLines.push(drawSpineMark(false, positions[markSlot], 5));
         }
       }
       const sewingMarkPoints = sewingMarks.isEnabled
         ? drawSewingMarks(
             sigDetails[i],
-            positions[i],
+            positions[markSlot],
             sewingMarks.sewingMarkLocation,
             sewingMarks.amount,
             sewingMarks.marginPt,

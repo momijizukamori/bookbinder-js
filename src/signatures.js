@@ -11,14 +11,17 @@ export class Signatures {
    * @param {number[]} pages - List of pages in a book.
    * @param {number} per_sheet - number of pages per sheet (front and back combined)
    * @param {boolean} duplexrotate - whether to rotate alternating sheets or not.
+   * @param {boolean} rightToLeftMode - whether to mirror page order for right-to-left
+   *   (manga-style) reading. Only takes effect when per_sheet === 4 (Folio).
    */
 
-  constructor(pages, sigsize, per_sheet, duplexrotate) {
+  constructor(pages, sigsize, per_sheet, duplexrotate, rightToLeftMode) {
     this.sigsize = sigsize;
     this.duplex = false;
     this.inputpagelist = pages;
     this.per_sheet = per_sheet || 4; // pages per sheet - default is 4.
     this.duplexrotate = duplexrotate || false;
+    this.rightToLeftMode = rightToLeftMode || false;
 
     this.pagelistdetails = [];
 
@@ -83,7 +86,8 @@ export class Signatures {
         this.duplex,
         this.per_sheet,
         this.duplexrotate,
-        i
+        i,
+        this.rightToLeftMode
       );
       newsigs.push(pagelistdetails);
     });
@@ -124,15 +128,23 @@ export class Signatures {
    * @param {number} per_sheet - number of pages per sheet (front and back combined)
    * @param {boolean} duplexrotate - whether to rotate alternating sheets or not.
    * @param {number} sig_num - signature number (0 indexed)
+   * @param {boolean} rightToLeftMode - whether to mirror page order for right-to-left
+   *   (manga-style) reading. Only takes effect when per_sheet === 4 (Folio) — the
+   *   mirror math for other page layouts hasn't been derived/verified.
    */
-  booklet(pages, duplex, per_sheet, duplexrotate, sig_num) {
+  booklet(pages, duplex, per_sheet, duplexrotate, sig_num, rightToLeftMode) {
     const pagelistdetails = duplex ? [[]] : [[], []];
     const { front, rotate, back } = BOOKLET_LAYOUTS[per_sheet];
 
     const center = pages.length / 2; // because of zero indexing, this is actually the first page after the center fold
     const pageblock = per_sheet / 2; // number of pages before and after the center fold, per sheet
-    const front_config = front;
-    const back_config = duplexrotate ? rotate : back;
+    const mirror = rightToLeftMode && per_sheet === 4;
+    const front_config = mirror ? [...front].reverse() : front;
+    const back_config = mirror
+      ? [...(duplexrotate ? rotate : back)].reverse()
+      : duplexrotate
+        ? rotate
+        : back;
 
     // The way the code works: we start with the innermost sheet of the signature (the only one with consecutive page numbers)
     // We then grab the the sections of pages that come on either side and reorder according to predefined page layout
