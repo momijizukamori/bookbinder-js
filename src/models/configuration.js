@@ -102,6 +102,7 @@ export const schema = z.object({
   foreEdgePaddingPt: urlSafe(z.coerce.number()).default(0), // specific to wacky small
   wackySpacing, // specific to wacky small
   flyleafs: urlSafe(z.coerce.number()).default(1),
+  extraLeadingBlankPages: urlSafe(z.coerce.number()).default(0),
 
   sewingMarksEnabled: urlSafe(coercedBoolean).default(false),
   sewingMarkLocation,
