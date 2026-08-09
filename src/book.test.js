@@ -64,6 +64,7 @@ describe('Book model', () => {
     print_file: 'both',
     signatureconfig: [],
     sigOrderMarks: false,
+    rightToLeftMode: false,
   };
 
   it('returns a new Book', () => {

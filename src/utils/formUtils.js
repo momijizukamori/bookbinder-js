@@ -30,6 +30,7 @@ const fromFormToConfiguration = (form) =>
     pageLayout: form.get('pagelayout'),
     cropMarks: form.has('cropmarks'),
     sigOrderMarks: form.has('sig_order_marks'),
+    rightToLeftMode: form.has('right_to_left_mode'),
     pdfEdgeMarks: form.has('pdf_edge_marks'),
     cutMarks: form.has('cutmarks'),
     pageScaling: form.get('page_scaling'),

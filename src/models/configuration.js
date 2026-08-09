@@ -90,6 +90,7 @@ export const schema = z.object({
   cutMarks: urlSafe(coercedBoolean).default(false),
   pdfEdgeMarks: urlSafe(coercedBoolean).default(false),
   sigOrderMarks: urlSafe(coercedBoolean).default(false),
+  rightToLeftMode: urlSafe(coercedBoolean).default(false),
   pageScaling,
   pagePositioning,
   mainForeEdgePaddingPt: urlSafe(z.coerce.number()).default(0),

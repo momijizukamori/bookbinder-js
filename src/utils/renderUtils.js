@@ -193,6 +193,10 @@ export function renderFormFromSettings(configuration) {
     document.querySelector("input[name='sig_order_marks']").checked = true;
   }
 
+  if (configuration.rightToLeftMode) {
+    document.querySelector("input[name='right_to_left_mode']").checked = true;
+  }
+
   if (configuration.pdfEdgeMarks) {
     document.querySelector("input[name='pdf_edge_marks']").checked = true;
   }
