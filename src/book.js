@@ -293,6 +293,7 @@ export class Book {
       case '8_zine':
       case 'a_3_6s':
       case 'a_4_8s':
+      case '4up_cut_fold':
         this.book = new WackyImposition(
           this.orderedpages,
           this.duplex,
@@ -363,6 +364,8 @@ export class Book {
       previewPdf = await this.buildSheets(this.filename, this.book.page_1_3rd_builder());
     } else if (this.format == '8_zine') {
       previewPdf = await this.buildSheets(this.filename, this.book.page_8_zine_builder());
+    } else if (this.format == '4up_cut_fold') {
+      previewPdf = await this.buildSheets(this.filename, this.book.page_4up_cut_fold_builder());
     }
 
     if (previewPdf != null) await this.displayPreview(previewPdf);

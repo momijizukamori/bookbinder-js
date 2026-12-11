@@ -155,7 +155,8 @@ export function renderWacky() {
     document.getElementById('a_3_6s').checked ||
     document.getElementById('a_4_8s').checked ||
     document.getElementById('A7_2_16s').checked ||
-    document.getElementById('1_3rd').checked;
+    document.getElementById('1_3rd').checked ||
+    document.getElementById('4up_cut_fold').checked;
   console.log('Is a wacky layout? ', isWacky);
   document
     .getElementById('book_size')

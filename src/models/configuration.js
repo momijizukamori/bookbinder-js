@@ -67,6 +67,7 @@ const sigFormat = urlSafe(
     'a9_3_3_4',
     'a_4_8s',
     'a10_6_10s',
+    '4up_cut_fold',
   ])
 ).default('standardsig');
 
