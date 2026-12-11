@@ -35,6 +35,10 @@ export class WackyImposition {
     } else if (format == '8_zine') {
       this.sheets = 1;
       this.sigconfig = [1];
+    } else if (format == '4up_cut_fold') {
+      // One sheet and one two-folio signature for every eight pages.
+      this.sheets = Math.ceil(pages.length / 8.0);
+      this.sigconfig = Array(this.sheets).fill(1);
     }
   }
 
@@ -98,6 +102,15 @@ export class WackyImposition {
       lineMaker: this.build_2_16s_lineFunction.bind(this),
       isLandscape: false,
       fileNameMod: `4_by_4_two_signatures${this.isPacked ? '_packed' : '_spread'}`,
+    };
+  }
+
+  page_4up_cut_fold_builder() {
+    return {
+      sheetMaker: this.build_4up_cut_fold_sheetList.bind(this),
+      lineMaker: this.build_4up_cut_fold_lineFunction.bind(this),
+      isLandscape: false,
+      fileNameMod: `4up_cut_fold${this.isPacked ? '_packed' : '_spread'}`,
     };
   }
 
@@ -640,6 +653,66 @@ export class WackyImposition {
         this.cutVertical(info.paperSize[1], info.paperSize[0] - info.gap[0]),
         this.cutVertical(info.paperSize[1], info.gap[0]),
       ].concat(foldMarks);
+    };
+  }
+
+  /**
+   * One two-folio signature per portrait sheet. Cut the sheet widthwise and fold each half
+   * vertically, then nest the bottom folio inside the top one.
+   *
+   * Pages are 0-indexed. For pages 1-8 the upright front, top row first, is [8, 1] / [6, 3].
+   * The back, viewed upright after a long-edge flip, is [2, 7] / [4, 5].
+   * Rows are stored bottom-first so they match PDF coordinates.
+   *
+   * @param pageCount - total pages in document
+   * @return an array of sheets. Assumes 1st is "front", 2nd is "back", 3rd is "front", etc.
+   *      Each sheet is an array of rows, containing a list of page objects
+   */
+  build_4up_cut_fold_sheetList(pageCount) {
+    const p = this.page;
+    const sheets = [];
+    const sheetCount = Math.ceil(pageCount / 8.0);
+    console.log(
+      `Building the 4-up cut-and-fold layout. Given ${pageCount} page count, there will be ${sheetCount} sheets...`
+    );
+    for (let sheet = 0; sheet < sheetCount; ++sheet) {
+      const i = sheet * 8 - 1;
+      const front = [
+        this.auditForBlanks([p(i + 6), p(i + 3)], pageCount),
+        this.auditForBlanks([p(i + 8), p(i + 1)], pageCount),
+      ];
+      const back = [
+        this.auditForBlanks([p(i + 4), p(i + 5)], pageCount),
+        this.auditForBlanks([p(i + 2), p(i + 7)], pageCount),
+      ];
+      sheets.push(front);
+      sheets.push(back);
+    }
+    return sheets;
+  }
+
+  /**
+   * Solid horizontal cut across the middle, and a dashed vertical fold in each half.
+   * @return a FUNCTION. The function takes as it's parameter:
+   *       Object definition: {
+   *           gap: [leftGap, topGap],
+   *           renderPageSize: [width, height],
+   *           paperSize: [width, height],
+   *           isFront: boolean,
+   *           isPacked: boolean
+   *       }
+   *       and returns: a list of lines, as described by PDF-lib.js's `PDFPageDrawLineOptions` object
+   */
+  build_4up_cut_fold_lineFunction() {
+    return (info) => {
+      const midX = info.paperSize[0] / 2;
+      const midY = info.paperSize[1] / 2;
+      const fold = this.foldVertical(info.paperSize[1], midX);
+      return [
+        this.cutHorizontal(info.paperSize[0], midY),
+        { ...fold, end: { x: midX, y: midY } },
+        { ...fold, start: { x: midX, y: midY } },
+      ];
     };
   }
 

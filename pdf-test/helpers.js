@@ -47,6 +47,8 @@ async function generateTestPDF(configuration, filename) {
     previewPdf = await book.buildSheets(book.filename, book.book.page_1_3rd_builder());
   } else if (book.format == '8_zine') {
     previewPdf = await book.buildSheets(book.filename, book.book.page_8_zine_builder());
+  } else if (book.format == '4up_cut_fold') {
+    previewPdf = await book.buildSheets(book.filename, book.book.page_4up_cut_fold_builder());
   } else return previewPdf;
   return previewPdf;
 }
